@@ -54,7 +54,45 @@ async function parsePosts() {
     data.forEach(post => posts.push(new Post(post.userId,post.id,post.title,post.body)))
     return posts
 }
+function countPosts(posts, users) {
+    users.forEach(user => {
+        let count = 0
+        posts.forEach(post => {
+            if(post.userId === user.id) {
+                count++
+            }
+        });
+        user.postCount = count
+    })
+    let usersSorted = users.sort((a, b) => b.postCount - a.postCount);
 
-users = parseUsers()
-posts = parsePosts()
+    usersSorted.forEach(user => {
+        console.log(`User ${user.username} has ${user.postCount} posts.`);
+    });
+}
 
+let users = await parseUsers()
+let posts = await parsePosts()
+
+
+const postscontainingQui = posts.filter(post => post.title.toLowerCase().includes('qui') || post.body.toLowerCase().includes('qui') )
+
+console.log(`Number of posts containing 'qui': ${postscontainingQui.length}`);
+
+const postsWith20CharTitles = posts.filter(post => post.body.length > 20)
+
+console.log(`Number of posts with more than 20 characters in the body: ${postsWith20CharTitles.length}`);
+
+let authorIds = new Set(posts.map(post => post.userId));
+let userIds = users.map(user => user.id);
+
+authorIds = Array.from(authorIds);
+
+let everyUserHasPost = userIds.every(userId => {
+    return authorIds.includes(userId)
+})
+
+console.log(`Every user have at least one post? ${everyUserHasPost}`);
+
+
+countPosts(posts, users);
